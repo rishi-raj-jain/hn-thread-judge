@@ -21,14 +21,14 @@ export function ItemRow({ item, index }: { item: SearchHit; index?: number }) {
         {isComment ? (
           <>
             <ItemByline item={item} />
-            <Link href={`/item/${item.id}`} className="mt-0.5 block max-w-prose text-(length:--text-sm) whitespace-pre-wrap text-(--hn-ink) hover:underline">
+            <Link href={`/item/${item.id}`} prefetch={false} className="mt-0.5 block max-w-prose text-(length:--text-sm) whitespace-pre-wrap text-(--hn-ink) hover:underline">
               {stripHtml(item.snippet)}
             </Link>
           </>
         ) : (
           <>
             <span className="leading-snug">
-              <Link href={href} {...(external ? { target: '_blank', rel: 'noreferrer' } : {})} className="hover:underline">
+              <Link href={href} prefetch={false} {...(external ? { target: '_blank', rel: 'noreferrer' } : {})} className="hover:underline">
                 {itemHeading(item)}
               </Link>
               {host ? <span className="ml-1 text-(length:--text-xs) text-(--hn-gray)">({host})</span> : null}

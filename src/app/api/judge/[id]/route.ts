@@ -1,6 +1,7 @@
 import { existingVerdict, judgeThread, JudgeError } from '@/lib/judge'
 import { DAILY_JUDGE_LIMIT, refundJudge, reserveJudge, type Reservation } from '@/lib/rate-limit'
 import { ipAddress } from '@vercel/functions'
+import { revalidatePath } from 'next/cache'
 import { NextRequest } from 'next/server'
 
 export const runtime = 'nodejs'
@@ -38,7 +39,11 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
   try {
     const result = await judgeThread(id)
-    if (result.cached) await refundJudge(ip) // raced with another judge, so do not charge.
+    if (result.cached)
+      await refundJudge(ip) // raced with another judge, so do not charge.
+    // A new verdict changes the cached home page (its rows and the finding card).
+    // The item page is dynamic and user pages show no verdicts, so only `/` needs it.
+    else revalidatePath('/')
     return Response.json(result, { headers: { 'Cache-Control': 'no-store', ...rateHeaders(reservation) } })
   } catch (err) {
     await refundJudge(ip) // never charge a slot for a judge that failed.

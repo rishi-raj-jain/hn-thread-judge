@@ -29,7 +29,7 @@ function CommentSelf({ item }: { item: ThreadItem }) {
     <>
       <div className="text-(length:--text-xs) text-(--hn-gray)">
         {item.by ? (
-          <Link href={`/user/${item.by}`} className="hover:underline">
+          <Link href={`/user/${item.by}`} prefetch={false} className="hover:underline">
             {item.by}
           </Link>
         ) : (

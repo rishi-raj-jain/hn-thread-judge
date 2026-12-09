@@ -1,14 +1,10 @@
 import { ItemRow } from '@/components/item-row'
 import { JudgedRow } from '@/components/judged-row'
-import { ResultsLoading } from '@/components/loading'
-import { QueryMeta } from '@/components/query-meta'
-import { SearchForm } from '@/components/search-form'
-import { WelcomeNote } from '@/components/welcome-note'
-import { countMatches, getJudgedThreads, getTopThreads, MIN_COMMENTS, searchItems, type HomeThread, type MatchCount } from '@/lib/queries'
-import { PAGE_SIZE, pageNumber, parseSearchParams, stringifySearchParams, type SearchFilters } from '@/lib/search-params'
-import Link from 'next/link'
-import { Suspense } from 'react'
 import { NeonLogo } from '@/components/logos'
+import { QueryMeta } from '@/components/query-meta'
+import { countMatches, getJudgedThreads, getTopThreads, MIN_COMMENTS, searchItems, type HomeThread, type MatchCount } from '@/lib/queries'
+import { PAGE_SIZE, stringifySearchParams, type SearchFilters } from '@/lib/search-params'
+import Link from 'next/link'
 
 function hrefWith(filters: SearchFilters, patch: Partial<SearchFilters>): string {
   const qs = stringifySearchParams({ ...filters, ...patch })
@@ -49,8 +45,14 @@ function Row({ item, rank }: { item: HomeThread; rank: number }) {
   )
 }
 
-/** Streams in once the query returns. The search box above it stays interactive. */
-async function Results({ filters, page }: { filters: SearchFilters; page: number }) {
+/**
+ * Streams in once the query returns. The search box above it stays interactive.
+ *
+ * `strict` rethrows a failed query instead of rendering an error line. The cached
+ * home page sets it, so a failed regeneration keeps the last good page instead of
+ * caching the error.
+ */
+export async function Results({ filters, page, strict = false }: { filters: SearchFilters; page: number; strict?: boolean }) {
   const isSearch = Boolean(filters.q)
   // Start the count alongside the search. It streams into its own inner boundary.
   const countPromise: Promise<MatchCount> | undefined = isSearch ? countMatches(filters).catch(() => ({ count: null, capped: false, estimate: null, ms: 0 })) : undefined
@@ -63,6 +65,7 @@ async function Results({ filters, page }: { filters: SearchFilters; page: number
     rows = result.rows
     ms = result.ms
   } catch (err) {
+    if (strict) throw err
     error = err instanceof Error ? err.message : 'Query failed'
   }
 
@@ -111,24 +114,6 @@ async function Results({ filters, page }: { filters: SearchFilters; page: number
       <aside className="lg:sticky lg:top-3 lg:w-72 lg:shrink-0">
         <FindingCard />
       </aside>
-    </div>
-  )
-}
-
-export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const filters = parseSearchParams(await searchParams)
-  const page = pageNumber(filters.page)
-  // A key that changes with the query resets the boundary, so the skeleton
-  // shows on every navigation instead of holding the previous results.
-  const key = `${stringifySearchParams(filters)}#${page}`
-
-  return (
-    <div>
-      <SearchForm filters={filters} />
-      <WelcomeNote />
-      <Suspense key={key} fallback={<ResultsLoading />}>
-        <Results filters={filters} page={page} />
-      </Suspense>
     </div>
   )
 }

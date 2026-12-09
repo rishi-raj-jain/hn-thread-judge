@@ -12,14 +12,14 @@ function Quote({ label, quote, tone }: { label: string; quote: VerdictQuote | nu
       <p className="mt-0.5 text-(length:--text-sm) whitespace-pre-wrap">{quote.text}</p>
       <div className="mt-0.5 text-(length:--text-xs) text-(--hn-gray)">
         {quote.by ? (
-          <Link href={`/user/${quote.by}`} className="hover:underline">
+          <Link href={`/user/${quote.by}`} prefetch={false} className="hover:underline">
             {quote.by}
           </Link>
         ) : (
           'deleted'
         )}
         <span className="mx-1">·</span>
-        <Link href={`/item/${quote.id}`} className="hover:underline">
+        <Link href={`/item/${quote.id}`} prefetch={false} className="hover:underline">
           read in thread
         </Link>
       </div>
@@ -86,7 +86,7 @@ export function VerdictCard({ verdict }: { verdict: ThreadVerdict }) {
                 <span className="text-(--hn-gray)">“</span>
                 {q.text}
                 <span className="text-(--hn-gray)">” </span>
-                <Link href={`/item/${q.id}`} className="text-(length:--text-xs) text-(--hn-gray) hover:underline">
+                <Link href={`/item/${q.id}`} prefetch={false} className="text-(length:--text-xs) text-(--hn-gray) hover:underline">
                   by {q.by ?? 'deleted'}
                 </Link>
               </li>
