@@ -15,7 +15,7 @@ export function ItemByline({ item, comments = false }: { item: BylineItem; comme
       {item.by ? (
         <>
           by{' '}
-          <Link href={`/user/${item.by}`} className="hover:underline">
+          <Link href={`/user/${item.by}`} prefetch={false} className="hover:underline">
             {item.by}
           </Link>{' '}
         </>
@@ -24,7 +24,7 @@ export function ItemByline({ item, comments = false }: { item: BylineItem; comme
       {comments ? (
         <>
           <span className="mx-1">|</span>
-          <Link href={`/item/${item.id}`} className="hover:underline">
+          <Link href={`/item/${item.id}`} prefetch={false} className="hover:underline">
             {item.descendants ?? 0} comments
           </Link>
         </>
